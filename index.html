@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi YouTube Player | PROFESSOR--PARI</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Orbitron:wght@400;500;600;700&display=swap');
+        
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --darker: #0f172a;
+            --light: #f8fafc;
+            --gray: #94a3b8;
+            --success: #22c55e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--darker);
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.1) 0%, transparent 30%),
+                radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.1) 0%, transparent 30%);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            position: relative;
+        }
+
+        .header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 1px;
+        }
+
+        .header p {
+            font-size: 1rem;
+            color: var(--gray);
+            font-weight: 400;
+        }
+
+        .card {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(99, 102, 241, 0.4);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--gray);
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 0.9rem 1.2rem;
+            font-size: 1rem;
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 0.75rem;
+            color: var(--light);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        .input-field::placeholder {
+            color: rgba(148, 163, 184, 0.6);
+        }
+
+        .count-selector {
+            margin-bottom: 1.5rem;
+        }
+
+        .count-selector label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--gray);
+        }
+
+        .count-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(50px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .count-btn {
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            color: var(--light);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .count-btn:hover {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: var(--primary);
+        }
+
+        .count-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 6px rgba(99, 102, 241, 0.2);
+        }
+
+        .action-buttons {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 1rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #16a34a;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        .video-controls {
+            display: none;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .video-controls.show {
+            display: grid;
+        }
+
+        .video-grid {
+            display: grid;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .video-grid.grid-4 { grid-template-columns: repeat(2, 1fr); }
+        .video-grid.grid-6 { grid-template-columns: repeat(2, 1fr); }
+        .video-grid.grid-8 { grid-template-columns: repeat(2, 1fr); }
+        .video-grid.grid-10 { grid-template-columns: repeat(2, 1fr); }
+        .video-grid.grid-12 { grid-template-columns: repeat(2, 1fr); }
+        .video-grid.grid-14 { grid-template-columns: repeat(2, 1fr); }
+        .video-grid.grid-16 { grid-template-columns: repeat(2, 1fr); }
+        .video-grid.grid-18 { grid-template-columns: repeat(2, 1fr); }
+        .video-grid.grid-20 { grid-template-columns: repeat(2, 1fr); }
+
+        .video-container {
+            background: var(--dark);
+            border-radius: 0.75rem;
+            overflow: hidden;
+            aspect-ratio: 16/9;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .video-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            border-color: var(--primary);
+        }
+
+        .video-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 2rem 1rem;
+            background: rgba(15, 23, 42, 0.7);
+            border-radius: 1rem;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .brand {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .whatsapp-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: #25D366;
+            color: white;
+            text-decoration: none;
+            border-radius: 2rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            margin-top: 0.5rem;
+        }
+
+        .whatsapp-btn:hover {
+            background: #128C7E;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 211, 102, 0.3);
+        }
+
+        .whatsapp-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .spinner {
+            border: 3px solid rgba(99, 102, 241, 0.2);
+            border-radius: 50%;
+            border-top: 3px solid var(--primary);
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive adjustments */
+        @media (min-width: 768px) {
+            .header h1 {
+                font-size: 3rem;
+            }
+
+            .action-buttons {
+                grid-template-columns: 1fr 1fr 1fr;
+            }
+
+            .video-grid.grid-4 { grid-template-columns: repeat(2, 1fr); }
+            .video-grid.grid-6 { grid-template-columns: repeat(3, 1fr); }
+            .video-grid.grid-8 { grid-template-columns: repeat(4, 1fr); }
+            .video-grid.grid-10 { grid-template-columns: repeat(5, 1fr); }
+            .video-grid.grid-12 { grid-template-columns: repeat(4, 1fr); }
+            .video-grid.grid-14 { grid-template-columns: repeat(5, 1fr); }
+            .video-grid.grid-16 { grid-template-columns: repeat(4, 1fr); }
+            .video-grid.grid-18 { grid-template-columns: repeat(6, 1fr); }
+            .video-grid.grid-20 { grid-template-columns: repeat(5, 1fr); }
+        }
+
+        @media (max-width: 767px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .count-buttons {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .video-grid.grid-4,
+            .video-grid.grid-6,
+            .video-grid.grid-8,
+            .video-grid.grid-10,
+            .video-grid.grid-12,
+            .video-grid.grid-14,
+            .video-grid.grid-16,
+            .video-grid.grid-18,
+            .video-grid.grid-20 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Floating animation */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Multi YouTube Player</h1>
+            <p> WATCH TIME CLEAR BY PROFESSOR Simultaneous video streaming interface</p>
+        </div>
+
+        <div class="card">
+            <div class="input-group">
+                <label for="youtube-url">YouTube Video URL</label>
+                <input type="text" id="youtube-url" class="input-field" placeholder="https://www.youtube.com/watch?v=..." />
+                <div id="error-message" class="error-message"></div>
+            </div>
+
+            <div class="count-selector">
+                <label>Number of Videos</label>
+                <div class="count-buttons">
+                    <button class="count-btn" data-count="4">4</button>
+                    <button class="count-btn" data-count="6">6</button>
+                    <button class="count-btn" data-count="8">8</button>
+                    <button class="count-btn" data-count="10">10</button>
+                    <button class="count-btn" data-count="12">12</button>
+                    <button class="count-btn" data-count="14">14</button>
+                    <button class="count-btn" data-count="16">16</button>
+                    <button class="count-btn" data-count="18">18</button>
+                    <button class="count-btn" data-count="20">20</button>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button id="start-playing" class="btn btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M11.596 8.697l-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393z"/>
+                    </svg>
+                    Initialize Player
+                </button>
+            </div>
+
+            <div id="video-controls" class="video-controls">
+                <button id="play-all" class="btn btn-success">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393z"/>
+                    </svg>
+                    Play All
+                </button>
+                <button id="stop-all" class="btn btn-danger">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M5.5 5.5A.5.5 0 0 1 6 6v4a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v4a.5.5 0 0 0 1 0V6z"/>
+                        <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
+                    </svg>
+                    Stop All
+                </button>
+            </div>
+        </div>
+
+        <div id="video-grid" class="video-grid"></div>
+
+        <div class="footer">
+            <div class="brand">POWERED BY PROFESSOR--PARI</div>
+            <a href="https://whatsapp.com/channel/0029Vb6mVId5fM5ZiYXtrb0h" target="_blank" class="whatsapp-btn">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp" class="whatsapp-icon">
+                Join Our Channel
+            </a>
+        </div>
+    </div>
+
+    <script>
+        let selectedCount = 4;
+        let currentVideoUrl = '';
+        let videoIframes = [];
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeEventListeners();
+            selectDefaultCount();
+        });
+
+        function initializeEventListeners() {
+            // Video count selection
+            document.querySelectorAll('.count-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    selectVideoCount(parseInt(this.dataset.count));
+                });
+            });
+
+            // Start playing button
+            document.getElementById('start-playing').addEventListener('click', startPlaying);
+
+            // Play all button
+            document.getElementById('play-all').addEventListener('click', playAllVideos);
+
+            // Stop all button
+            document.getElementById('stop-all').addEventListener('click', stopAllVideos);
+
+            // URL input validation
+            document.getElementById('youtube-url').addEventListener('input', function() {
+                hideError();
+                currentVideoUrl = this.value.trim();
+            });
+
+            // Enter key support
+            document.getElementById('youtube-url').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    startPlaying();
+                }
+            });
+        }
+
+        function selectDefaultCount() {
+            document.querySelector('.count-btn[data-count="4"]').classList.add('active');
+        }
+
+        function selectVideoCount(count) {
+            selectedCount = count;
+            
+            // Update button states
+            document.querySelectorAll('.count-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-count="${count}"]`).classList.add('active');
+        }
+
+        function startPlaying() {
+            const urlInput = document.getElementById('youtube-url');
+            const url = urlInput.value.trim();
+
+            if (!url) {
+                showError('Please enter a YouTube video URL');
+                return;
+            }
+
+            if (!isValidYouTubeUrl(url)) {
+                showError('Please enter a valid YouTube URL');
+                return;
+            }
+
+            hideError();
+            createVideoGrid(url, selectedCount);
+        }
+
+        function isValidYouTubeUrl(url) {
+            const youtubeRegex = /^(https?:\/\/)?(www\.)?(youtube\.com\/(watch\?v=|embed\/)|youtu\.be\/)[\w-]+/;
+            return youtubeRegex.test(url);
+        }
+
+        function extractVideoId(url) {
+            const regex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+            const match = url.match(regex);
+            return match ? match[1] : null;
+        }
+
+        function createVideoGrid(url, count) {
+            const videoGrid = document.getElementById('video-grid');
+            const videoId = extractVideoId(url);
+
+            if (!videoId) {
+                showError('Could not extract video ID from URL');
+                return;
+            }
+
+            // Show loading
+            videoGrid.innerHTML = '<div class="loading"><div class="spinner"></div>Initializing video streams...</div>';
+
+            // Clear previous grid and set new grid class
+            setTimeout(() => {
+                videoGrid.innerHTML = '';
+                videoGrid.className = `video-grid grid-${count}`;
+                videoIframes = [];
+
+                // Create video containers
+                for (let i = 0; i < count; i++) {
+                    const videoContainer = document.createElement('div');
+                    videoContainer.className = 'video-container floating';
+                    videoContainer.style.animationDelay = `${i * 0.1}s`;
+                    
+                    const iframe = document.createElement('iframe');
+                    iframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}&controls=1&modestbranding=1&enablejsapi=1`;
+                    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+                    iframe.allowFullscreen = true;
+                    iframe.id = `video-${i}`;
+                    
+                    videoContainer.appendChild(iframe);
+                    videoGrid.appendChild(videoContainer);
+                    videoIframes.push(iframe);
+                }
+
+                // Show video controls
+                document.getElementById('video-controls').classList.add('show');
+
+                // Scroll to video grid
+                videoGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 500);
+        }
+
+        function playAllVideos() {
+            videoIframes.forEach((iframe, index) => {
+                try {
+                    // Send play command to iframe
+                    iframe.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
+                } catch (e) {
+                    console.log('Could not control video', index);
+                }
+            });
+            
+            // Visual feedback
+            const playBtn = document.getElementById('play-all');
+            playBtn.classList.add('active');
+            setTimeout(() => {
+                playBtn.classList.remove('active');
+            }, 150);
+        }
+
+        function stopAllVideos() {
+            videoIframes.forEach((iframe, index) => {
+                try {
+                    // Send pause command to iframe
+                    iframe.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
+                } catch (e) {
+                    console.log('Could not control video', index);
+                }
+            });
+            
+            // Visual feedback
+            const stopBtn = document.getElementById('stop-all');
+            stopBtn.classList.add('active');
+            setTimeout(() => {
+                stopBtn.classList.remove('active');
+            }, 150);
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error-message');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function hideError() {
+            const errorDiv = document.getElementById('error-message');
+            errorDiv.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
